@@ -4,10 +4,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 Path('shots').mkdir(exist_ok=True)
-def capture(label, seconds=2):
+def capture(label, seconds=2.5):
     with tempfile.TemporaryFile() as dest:
         proc=subprocess.Popen(['parec','--device=pausabeat.monitor','--format=s16le',
-                               '--rate=44100','--channels=2'],stdout=dest)
+                               '--rate=44100','--channels=2','--raw','--latency-msec=50','--process-time-msec=20'],stdout=dest)
         time.sleep(seconds)
         proc.terminate()
         proc.wait(timeout=5)

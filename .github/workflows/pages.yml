@@ -26,6 +26,13 @@ jobs:
           pactl load-module module-null-sink sink_name=pausabeat
           pactl set-default-sink pausabeat
           export PULSE_SINK=pausabeat
+          pactl set-sink-mute pausabeat 0
+          pactl set-sink-volume pausabeat 100%
+          pactl set-source-mute pausabeat.monitor 0
+          pactl set-source-volume pausabeat.monitor 100%
+          pacat --playback --device=pausabeat --raw --format=s16le --rate=44100 --channels=2 --latency-msec=50 /dev/zero &
+          pactl list short sinks
+          pactl list short sources
           python -m http.server 8080 --directory dist &
           python tests/audio_output.py
           WEBKIT=1 python tests/ui.py
