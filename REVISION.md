@@ -40,3 +40,18 @@ La ruta anterior dependía de AudioContext: un analizador podía medir señal si
 La prueba tests/audio_output.py captura PCM del monitor de una salida virtual PulseAudio durante preescucha, sesión, pausa y reanudación para ambas pistas, en Chromium y WebKit con tamaños de escritorio y perfil iPhone. La prueba móvil también simula Web Audio no disponible; eso no reproduce las condiciones físicas de un iPhone. Se guardan los WAV de evidencia y cifras RMS en Actions. La publicación depende de las pruebas. El monitor de audio virtual no verifica el altavoz físico, el volumen del sistema ni Safari iOS en un dispositivo real.
 
 La primera ejecución de captura (51834828029) falló antes de reproducir: el monitor no entregó PCM durante la medición de silencio. Se mantuvo bloqueado el despliegue y se añadió un flujo de silencio continuo con latencia explícita para activar el dispositivo de salida virtual.
+
+### Evidencia ejecutada: 25-12-2026
+
+[Actions 51835064247](https://github.com/amirandavillavicencio/pausa-movimiento/actions/runs/51835064247), revisión `01f07c201428cf107767b188c125d531c1cfb2e5`: build y deploy concluyeron con éxito. [Capturas y WAV del monitor](https://github.com/amirandavillavicencio/pausa-movimiento/actions/runs/51835064247/artifacts/17868072816).
+
+RMS PCM de 16 bits medido en PulseAudio (reproducción / pausa / reanudación):
+
+| Navegador / perfil | Pista 0 | Pista 1 |
+|---|---:|---:|
+| Chromium escritorio | 4503.9 / 0 / 4272.5 | 1870.8 / 0 / 1848.3 |
+| Chromium móvil | 4501.5 / 0 / 4300.1 | 1856.5 / 0 / 1820.2 |
+| WebKit escritorio | 4252.0 / 0 / 4245.0 | 1847.2 / 0 / 1829.1 |
+| WebKit perfil iPhone 13 | 4228.0 / 0 / 4430.8 | 1800.5 / 0 / 1747.7 |
+
+8 combinaciones pista/navegador/perfil superaron reproducción, preescucha y reanudación con señal real, pausa con silencio. 22 recorridos de interfaz, 216 rutinas, 12 renderizados y una sesión real de 180 segundos pasaron. El despliegue verificó HTTP y `app.js?v=media2`. En Chrome remoto se abrió la URL publicada, se verificó esa versión, se pulsó Probar audio, Iniciar, Pausa y Seguir. No se midió el altavoz físico de iPhone ni se reprodujo la causa concreta del fallo físico en Safari iOS; el perfil iPhone usa WebKit en Linux, con una simulación explícita de Web Audio indisponible. La pausa tapa parcialmente el texto de instrucción: defecto visual fuera de esta reparación de audio.
