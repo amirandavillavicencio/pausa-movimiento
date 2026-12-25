@@ -26,3 +26,9 @@ Se comprobaron dimensiones de iconos 16 × 12, cero píxeles aislados por vecind
 La inspección de portada, menú y escenas llevó a retirar las etiquetas de carril bajo Comenzar, dividir el crédito en vertical y oscurecer el suelo de la ciudad. Se corrigió una combinada corta que omitía respiración. El juicio artístico, la lectura de los gestos y la sincronía percibida requieren revisión humana. Los iconos son pictogramas estáticos. La validación no certifica la calidad artística ni el origen de una imagen.
 
 El lanzador de Chromium no encontró el binario y el navegador remoto rechazó la URL local. Quedan pendientes capturas de navegador, sonido real, latencia, transiciones de bucle, consola, recursos HTTP, sesiones en tiempo real, Safari, Firefox, Chrome, móviles reales y GitHub Pages.
+
+
+
+## Reparación 25-12-2026
+
+Se reemplazó el temporizador de bucles nativos por un único transporte Web Audio, con arranque por gesto, caché, bucle exacto y cancelación de fuentes. Los mapas derivan de los WAV del repositorio, 128/128 y 303/304 pulsos con ataques detectados; los pulsos sin ataque se marcan como estimados. No equivale a una coreografía musical revisada de oído. Se regeneraron 216 rutinas y se ensayaron sus límites y continuidad. Se añadieron perspectiva más profunda, poses de bitmap, partículas discretas de impacto, objetos ambientales en profundidad y respuesta a ataques. Se ejecutó la validación de 12 renderizados (seis escenas × dos orientaciones) con Canvas de Node. Las fuentes de música se confirmaron en OpenGameArt; no se añadió música ni cambiaron los WAV. La ejecución local de Chromium falló por ausencia del binario; los ensayos Playwright se mantienen en CI. No se afirma prueba física de iPhone ni escucha humana del resultado.

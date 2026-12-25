@@ -24,6 +24,18 @@ export function graphics(ctx){
  function icon(m,x,y,c,s=1,flip=false){
  icons[m].forEach((row,j)=>{for(let i=0;i<16;i++)if(row&1<<i)box(x+(flip?i-8:7-i)*s,y+(j-6)*s,s,s,c)})
  }
+ // Original bitmap animation, with an explicit press pose rather than a scaled icon.
+ function pose(m,x,y,c,active=false,flip=false){
+  const rows=m===1?['001110','011110','011100','011100','111110','111111','011110']:
+   m===2?['0101000','1111100','1111100','1111110','0111100','0111100','0011000']:
+   null
+  if(!rows){icon(m,x,y,c,1,flip);return}
+  const offset=active?2:0
+  rows.forEach((row,j)=>[...row].forEach((v,i)=>{
+   if(v==='1')box(x+(flip?3-i:i-3)*2,y+(j-3)*2+offset,2,2,j===5?white:c)
+  }))
+ }
  function disc(x,y,r,c){for(let i=-r;i<=r;i++){let l=Math.floor(Math.sqrt(r*r-i*i));box(x-l,y+i,l*2+1,1,c)}}
- return {box,text,icon,disc}
+ return {box,text,icon,disc,pose}
 }
+

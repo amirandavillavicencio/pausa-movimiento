@@ -1,7 +1,7 @@
 {
   "type": "module",
   "scripts": {
-    "test": "node tests/check.cjs",
+    "test": "node tests/check.cjs && node tests/graphics.cjs",
     "build": "rm -rf dist && cp -R web dist"
   },
   "devDependencies": {

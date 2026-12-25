@@ -9,7 +9,8 @@ module.exports=(icons,colors,context)=>{
  })
  }
  console.log('isolated icon pixels (review)',singles)
- const allowed=new Set([...colors.flat(),'#12122e','#fff5df','#ff608b','#43dafa','#ffcf57','#27234c','#46254b','#1e3657','#615476','#ba386b','#256baa','#595482'])
+ const allowed=new Set([...colors.flat(),'#12122e','#fff5df','#ff608b','#43dafa','#ffcf57','#27234c','#46254b','#1e3657','#615476','#ba386b','#256baa','#595482','#39233e','#192b45'])
  let orig=context.fillRect.bind(context)
  context.fillRect=(...a)=>{assert(a.every(Number.isInteger));assert(allowed.has(context.fillStyle.toLowerCase()),context.fillStyle);orig(...a)}
 }
+

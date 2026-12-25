@@ -2,10 +2,10 @@ import {graphics,white,dark,ink,pink,blue,gold} from './sprites.js'
 import {world,scenes} from './world.js'
 import {road} from './road.js'
 import {names,tracks} from './beats.js'
-import {routine,stage} from './routine.js'
+import {routine,stage,musicPulse} from './routine.js'
 import * as audio from './sound.js'
 const root=document.querySelector('main'),canvas=root.firstChild,ctx=canvas.getContext('2d'),g=graphics(ctx),{box:b,text,icon}=g
-let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=8,delay=0,flight=2.5,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
+let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=8,delay=0,flight=2.0,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
 function resize(){
  let W=innerWidth,H=innerHeight;p=H>W;w=canvas.width=p?180:320;h=canvas.height=p?320:180;X=w/2
  let s=Math.min(W/w,H/h);s=Math.floor(s)||s
@@ -25,18 +25,18 @@ function button(label,x,y,width,action,c=ink,height=18){
  }
  el.onclick=action;index++
 }
-let preview=false,direct=true
+let preview=false
 function silence(){if(preview)audio.stop();preview=false}
 async function listen(){
  if(preview){silence();return}
  page=6
- try{await audio.play(cfg.music,12,direct);preview=true;page=3}catch{page=7}
+ try{await audio.play(cfg.music,12);preview=true;page=3}catch{page=7}
 }
 const go=n=>()=>{silence();page=n}
 function title(s){b(0,0,w,22,dark);text(s,X,8,gold)}
 async function start(){
  silence();page=6;plan=routine(cfg);paused=false
- try{await audio.play(cfg.music,plan.end,direct);page=4}catch{page=7}
+ try{await audio.play(cfg.music,plan.end);page=4}catch{page=7}
 }
 async function pause(){try{await audio.freeze(!paused);paused=!paused}catch{audio.stop();page=7}}
 document.onvisibilitychange=()=>{if(document.hidden&&page===4&&!paused)pause()}
@@ -47,7 +47,8 @@ function row(y,label,value,change){
 function draw(ms){
  index=0
  let raw=page===4?audio.time():ms/1000,t=page===4?raw+delay/1000:raw
- let Y=world(g,w,h,cfg.scene,t)
+ let pulse=page===4||preview?musicPulse(cfg.music,page===4?t:audio.time()):0
+ let Y=world(g,w,h,cfg.scene,t,pulse)
  if(page===4&&raw>=plan.end){audio.stop();page=5}
  if(page===0||page===5){
  road(g,w,h,Y,t,[],flight,true)
@@ -80,20 +81,20 @@ function draw(ms){
  let y=p?150:64
  if(preview&&audio.time()>=12)silence()
  button(preview?'Detener':'Probar audio',X-41,y-27,86,listen,gold,21)
- button(direct?'Nativo':'Web Audio',X+45,y-27,76,()=>{silence();direct=!direct},blue,21)
+ button('Vol '+vol,X+45,y-27,76,()=>{vol=vol===10?4:Math.min(10,vol+2);audio.level(vol/10)},blue,21)
  row(y,'',scenes[cfg.scene],d=>cfg.scene=(cfg.scene+d+6)%6)
  row(y+21,'',tracks[cfg.music][0],()=>{silence();cfg.music=1-cfg.music})
- row(y+42,'Vuelo',flight+' s',d=>flight=Math.max(2,Math.min(6,flight+d*.5)))
+ row(y+42,'Vuelo',flight+' s',d=>flight=Math.max(1.5,Math.min(4,flight+d*.5)))
  row(y+63,'Ajuste',delay+' ms',d=>delay=Math.max(-300,Math.min(300,delay+25*d)))
  }else if(page===4){
- road(g,w,h,Y,t,plan.events,flight,false,tracks[cfg.music][1])
+ road(g,w,h,Y,t,plan.events,flight,false,tracks[cfg.music][1],pulse)
  let left=Math.ceil(plan.end-raw),e=plan.events.find(a=>a.t+Math.min(a.d,Math.max(a.h,a.d<=.53?a.d:a.d*.7))>t),rest=plan.visual!==null&&t>=plan.visual&&t<plan.visual+18
  let pre=e&&e.t>t,wait=!e||e.t-t>3
  b(0,0,w,29,dark);b(0,0,Math.floor(w*raw/plan.end),2,gold)
- text(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),w-19,8)
+ text(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),w-19,1)
  text(rest?'Descanso visual':wait?'Relaja el cuerpo':names[e.m],X,8,blue)
  text(rest?'Mira lejos unos segundos':wait?'Respira a tu ritmo':e.label,X,19)
- if(!wait&&!rest)icon(e.m,14,15,gold)
+ if(!wait&&!rest&&!p)icon(e.m,14,15,gold)
  b(X-55,33,110,14,dark)
  text(rest?'Sin pantalla':wait?'Descansa':pre?'Prepara':e.m===8?'Sin retener':e.m>=6&&e.side===3?'Suave':e.side===3?'Ambos lados':e.side===1?'Izquierda':'Derecha',X,37,pre?white:gold)
  let lv=stage(raw,plan.end,cfg.easy)
@@ -114,3 +115,4 @@ function draw(ms){
  requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
+

@@ -1,48 +1,49 @@
-import {tracks} from './beats.js'
-let ctx,source,gain,zero,meter,volume=.8
-const player=typeof Audio==='function'?new Audio():null
-let native=false,previous=0,elapsed=0
-function position(){
- const x=player.currentTime
- if(x+1<previous && Number.isFinite(player.duration))elapsed+=player.duration
- previous=x
- return elapsed+x
-}
-export async function play(id,end,direct=true){
- try{if(window.navigator?.audioSession)window.navigator.audioSession.type='playback'}catch{}
+import {beatmaps} from './beatmaps.js'
+let ctx,source,gain,meter,zero=0,held=0,running=false,paused=false,volume=.8,epoch=0
+const cache=new Map()
+export async function play(id,end){
  stop()
- native=direct&&!!player
- if(native){
-  elapsed=previous=0
-  player.loop=true
-  player.preload='auto'
-  player.src=id+'.wav'
-  level(volume)
-  await player.play()
-  return
- }
+ const tag=epoch
  ctx??=new (window.AudioContext||window.webkitAudioContext)()
+ // Unlock synchronously from the user's click, before any fetch.
  await ctx.resume()
- if(ctx.state&&ctx.state!=='running')throw Error('Audio suspendido')
- let res=await fetch(id+'.wav')
- if(!res.ok)throw Error('Audio')
- const buffer=await ctx.decodeAudioData(await res.arrayBuffer())
+ if(ctx.state!=='running')throw Error('Audio suspendido')
+ let buffer=cache.get(id)
+ if(!buffer){
+  const res=await fetch(id+'.wav')
+  if(!res.ok)throw Error('No se pudo cargar el audio')
+  buffer=await ctx.decodeAudioData(await res.arrayBuffer())
+  cache.set(id,buffer)
+ }
+ if(tag!==epoch)return
+ if(Math.abs(buffer.duration-beatmaps[id].duration)>.03)throw Error('El mapa no coincide con el audio')
  source=ctx.createBufferSource();source.buffer=buffer;source.loop=true
- source.loopEnd=tracks[id][2]*60/tracks[id][1]
+ source.loopStart=0;source.loopEnd=buffer.duration
  gain=ctx.createGain();gain.gain.value=volume
- source.connect(gain)
- meter=ctx.createAnalyser?.()
- if(meter)gain.connect(meter).connect(ctx.destination)
- else gain.connect(ctx.destination)
- zero=ctx.currentTime+.1;source.start(zero);source.stop(zero+end)
+ meter=ctx.createAnalyser();meter.fftSize=256
+ source.connect(gain).connect(meter).connect(ctx.destination)
+ zero=ctx.currentTime+.075;held=0;paused=false;running=true
+ source.start(zero)
 }
-export function level(v){volume=v;if(native){player.volume=v;player.muted=!v;return}if(gain)gain.gain.value=v}
-export const time=()=>native?position():Math.max(0,ctx.currentTime-zero-(ctx.outputLatency||0))
-export const stop=()=>native?player.pause():source?.stop()
-export const freeze=paused=>native?(paused?player.pause():player.play()):paused?ctx.suspend():ctx.resume()
+export function level(v){volume=Math.max(0,Math.min(1,v));if(gain)gain.gain.value=volume}
+export function time(){
+ if(!running||paused)return held
+ return Math.max(0,ctx.currentTime-zero)
+}
+export function stop(){
+ epoch++;held=0;running=false;paused=false
+ if(source){try{source.stop()}catch{};source.disconnect();source=null}
+ if(gain){gain.disconnect();gain=null}
+ if(meter){meter.disconnect();meter=null}
+}
+export async function freeze(want){
+ if(!running||want===paused)return
+ if(want){held=time();paused=true;await ctx.suspend()}
+ else {await ctx.resume();if(ctx.state!=='running')throw Error('Audio suspendido');zero=ctx.currentTime-held;paused=false}
+}
+const samples=new Float32Array(256)
 export function signal(){
- if(!meter)return 0
- const samples=new Float32Array(meter.fftSize)
+ if(!meter||paused)return 0
  meter.getFloatTimeDomainData(samples)
- return samples.reduce((peak,v)=>Math.max(peak,Math.abs(v)),0)
+ return Math.sqrt(samples.reduce((sum,v)=>sum+v*v,0)/samples.length)
 }

@@ -8,8 +8,8 @@ export const colors=[
 '524579 80538a f89487 594271 332950 201e3f ce7157',
 '639edb 9ed9ed ffdba2 599792 356875 233d57 c75157'
 ].map(p=>p.split(' ').map(c=>'#'+c))
-export function world(g,w,h,n,t){
- const {box:b,disc:o}=g,[sky,mid,low,far,near,shade,land]=colors[n],Y=Math.floor(h*.39)
+export function world(g,w,h,n,t,pulse=0){
+ const {box:b,disc:o}=g,[sky,mid,low,far,near,shade,land]=colors[n],Y=Math.floor(h*.32)
  b(0,0,w,h,sky);b(0,Y-32,w,32,mid);b(0,Y-18,w,18,low)
  const x=Math.floor(w*.72),y=Y-27
  o(x,y,16,n===3?land:gold)
@@ -21,7 +21,7 @@ export function world(g,w,h,n,t){
  else if(i%4===0){b(a,l,30,2,white);b(a+6,l-3,16,3,white);b(a+9,l-5,6,2,white)}
  }
  for(let layer=0;layer<2;layer++)for(let i=0;i<26;i++){
- let shift=Math.floor(t*(layer+1)),a=i*16-18-shift%16,l=((i+Math.floor(shift/16))*37%23)+7+layer*4,c=layer?near:far
+ let shift=Math.floor(t*(layer+1)*6),a=i*16-18-shift%16,l=((i+Math.floor(shift/16))*37%23)+7+layer*4,c=layer?near:far
  if(n===0||n===4){
  b(a,Y-l,15,l,c);b(a+3,Y-l-3,7,3,c);b(a+5,Y-l-8,1,6,c)
  if(layer){b(a+11,Y-l,4,l,shade);for(let j=3;j<l;j+=5)for(let k=2;k<10;k+=4)if((i+k+j)%3)b(a+k,Y-l+j,2,2,(i+j)%2?land:mid)}
@@ -31,7 +31,7 @@ export function world(g,w,h,n,t){
  }
  b(0,Y,w,h-Y,n===0?shade:n===3?sky:n===1?near:n===2?near:land)
  for(let i=0;i<70;i++){
- let a=(i*67+Math.floor(t*5))%w,j=Y+3+i*31%(h-Y)
+ let a=(i*67+Math.floor(t*15))%w,j=Y+3+i*31%(h-Y)
  if(n===0){if(i%2)b(a,j,4+i%12,1,i%3?near:far)}else if(n===2||n===1||n===3)b(a,j,2+i%8,1,i%3?far:low)
  }
  if(n===2){b(0,Y+30,w,h-Y-30,land);b(0,Y+29,w,3,white)}
@@ -47,5 +47,35 @@ export function world(g,w,h,n,t){
  else for(let k=0;k<5;k++)b(a-13+6*k,Y-35,2,16,shade)
  for(let i=0;i<4;i++)b(a-55,Y+26+i*23,110,2,white)
  }}
+ if(n===4||n===5){
+  for(let d of [-1,1]){
+   let x=Math.round(w/2+d*w*.34)
+   for(let j=0;j<4;j++){
+    let yy=Y+4+j*5
+    b(x-15,yy,30,3,shade)
+    for(let k=0;k<5;k++){let cx=x-12+k*5;b(cx,yy-3,3,3,k%2?gold:white);b(cx-1,yy,5,3,k%2?near:far)}
+   }
+  }
+ }
+ // Original pixel sprites: side scenery moves in depth, with discreet musical accents.
+ const step=t*0.68
+ for(let lane of [-1,1])for(let q=0;q<7;q++){
+  let z=(q/7+step)%1,depth=z*z*.69,yy=Y+Math.round((h-Y)*depth)
+  let xx=w/2+lane*(22+depth*w*.61),scale=Math.max(1,Math.round(1+depth*2))
+  if(xx<0||xx>=w)continue
+  const r=(x,y,ww,hh,col)=>b(xx+x*scale,yy+y*scale,ww*scale,hh*scale,col)
+  if(n===4||n===5){
+   // Spectator silhouette: alternate arm poses, coloured shirts and shadow.
+   r(-3,1,7,1,shade);r(-1,-7,3,3,gold);r(-2,-4,5,4,q%2?pink:blue)
+   r(-2,0,2,2,shade);r(1,0,2,2,shade)
+   let up=pulse>.3||Math.floor(t*4+q)%2===0
+   r(-4,up?-6:-3,2,4,q%2?pink:blue);r(3,up?-6:-3,2,4,q%2?pink:blue)
+  }else if(n===0||n===3){
+   r(-1,-7,2,9,shade);r(-3,-9,6,3,pulse>.28?gold:q%2?pink:blue);r(-2,-8,4,1,white)
+  }else{
+   r(-1,-5,2,7,shade);r(-3,-7,6,3,near);r(-2,-9,4,3,land);r(1,-8,1,1,pulse>.35?gold:low)
+  }
+ }
  return Y
 }
+
