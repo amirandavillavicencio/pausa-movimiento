@@ -20,11 +20,17 @@ with sync_playwright() as pw:
   click('Siguiente')
   page.wait_for_selector('button[aria-label=Iniciar]')
   for j in range(i%6):click('>')
-  if i%2:page.locator('button').nth(3).click()
+  if i%2:page.get_by_role('button',name='>',exact=True).nth(1).click()
+  if i<2:
+   click('Probar audio')
+   page.wait_for_selector('button[aria-label=Detener]')
+   page.wait_for_function("async()=> (await import('./sound.js')).signal()>.001",timeout=5000)
+   click('Detener')
   click('Iniciar')
   page.wait_for_selector('button[aria-label=Pausa]')
   clock="async()=> (await import('./sound.js')).time()"
   page.wait_for_timeout(4300 if i<6 else 250)
+  page.wait_for_function("async()=> (await import('./sound.js')).signal()>.001",timeout=5000)
   click('Pausa');page.wait_for_selector('button[aria-label=Seguir]')
   a=page.evaluate(clock);page.wait_for_timeout(100);assert page.evaluate(clock)==a
   click('Seguir');page.wait_for_timeout(150);assert page.evaluate(clock)>a

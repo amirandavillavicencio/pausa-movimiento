@@ -6,7 +6,7 @@ Desde la raíz, ejecutar `python -m http.server 8080 --directory web` y abrir ht
 
 ## Cómo seguir la pista
 
-Elige zona, minutos y postura. Pulsa la postura para cambiarla. Suave espacia pasos y dedos. Alternado aumenta su frecuencia. El vuelo cambia la anticipación visual de 3 a 6 segundos. El ajuste positivo adelanta la imagen hasta 300 ms si llega después del sonido.
+Elige zona, minutos y postura. Pulsa la postura para cambiarla. Suave espacia pasos y dedos. Progresivo aumenta la frecuencia en tres niveles. N1 dura el primer 25 %, N2 llega al 55 % y N3 continúa hasta REC, la recuperación final. Cuello, torso y respiración conservan su cadencia. Probar audio reproduce hasta 12 segundos antes de iniciar. El vuelo cambia la anticipación visual de 3 a 6 segundos. El ajuste positivo adelanta la imagen hasta 300 ms si llega después del sonido.
 
 Mueve el lado rosa a tu izquierda y el celeste a tu derecha al llegar al marco blanco. El puente amarillo une los dos lados. Las bandas largas indican duración. En respiración indican una fase orientativa y puedes seguir tu propio ritmo sin retener el aire. El dibujo identifica la zona y el texto explica la acción. Las pausas se completan solas. Al ocultar la página se pide suspender el audio.
 

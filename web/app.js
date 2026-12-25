@@ -2,10 +2,10 @@ import {graphics,white,dark,ink,pink,blue,gold} from './sprites.js'
 import {world,scenes} from './world.js'
 import {road} from './road.js'
 import {names,tracks} from './beats.js'
-import {routine} from './routine.js'
+import {routine,stage} from './routine.js'
 import * as audio from './sound.js'
 const root=document.querySelector('main'),canvas=root.firstChild,ctx=canvas.getContext('2d'),g=graphics(ctx),{box:b,text,icon}=g
-let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=6,delay=0,flight=4,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
+let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=8,delay=0,flight=4,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
 function resize(){
  let W=innerWidth,H=innerHeight;p=H>W;w=canvas.width=p?180:320;h=canvas.height=p?320:180;X=w/2
  let s=Math.min(W/w,H/h);s=Math.floor(s)||s
@@ -25,10 +25,17 @@ function button(label,x,y,width,action,c=ink,height=18){
  }
  el.onclick=action;index++
 }
-const go=n=>()=>{page=n}
+let preview=false
+function silence(){if(preview)audio.stop();preview=false}
+async function listen(){
+ if(preview){silence();return}
+ page=6
+ try{await audio.play(cfg.music,12);preview=true;page=3}catch{page=7}
+}
+const go=n=>()=>{silence();page=n}
 function title(s){b(0,0,w,22,dark);text(s,X,8,gold)}
 async function start(){
- page=6;plan=routine(cfg);paused=false
+ silence();page=6;plan=routine(cfg);paused=false
  try{await audio.play(cfg.music,plan.end);page=4}catch{page=7}
 }
 async function pause(){await audio.freeze(!paused);paused=!paused}
@@ -65,14 +72,16 @@ function draw(ms){
  let y=p?75:32
  ;[3,5,10].forEach((n,i)=>button(n+' min',X+(i-1)*56,y,52,()=>cfg.minutes=n,cfg.minutes===n?gold:ink))
  button(cfg.seat?'Sentado':'De pie',X-43,y+26,82,()=>cfg.seat=!cfg.seat,blue)
- button(cfg.easy?'Suave':'Alternado',X+43,y+26,82,()=>cfg.easy=!cfg.easy,pink)
+ button(cfg.easy?'Suave':'Progresivo',X+43,y+26,82,()=>cfg.easy=!cfg.easy,pink)
  b(X-88,y+52,176,45,dark)
  text('Rosa izq / Celeste der',X,y+58);text('Unidas / Ambos lados',X,y+71,gold);text('Cola larga / Mantén suave',X,y+84)
  }else if(page===3){
  title('Escenario y sonido')
  let y=p?150:64
+ if(preview&&audio.time()>=12)silence()
+ button(preview?'Detener':'Probar audio',X,y-27,98,listen,gold,21)
  row(y,'',scenes[cfg.scene],d=>cfg.scene=(cfg.scene+d+6)%6)
- row(y+21,'',tracks[cfg.music][0],()=>cfg.music=1-cfg.music)
+ row(y+21,'',tracks[cfg.music][0],()=>{silence();cfg.music=1-cfg.music})
  row(y+42,'Vuelo',flight+' s',d=>flight=Math.max(3,Math.min(6,flight+d)))
  row(y+63,'Ajuste',delay+' ms',d=>delay=Math.max(-300,Math.min(300,delay+25*d)))
  }else if(page===4){
@@ -86,6 +95,9 @@ function draw(ms){
  if(!wait&&!rest)icon(e.m,14,15,gold)
  b(X-55,33,110,14,dark)
  text(rest?'Sin pantalla':wait?'Descansa':pre?'Prepara':e.m===8?'Sin retener':e.m>=6&&e.side===3?'Suave':e.side===3?'Ambos lados':e.side===1?'Izquierda':'Derecha',X,37,pre?white:gold)
+ let lv=stage(raw,plan.end,cfg.easy)
+ let tag=lv?'N'+lv:'REC'
+ b(1,33,23,14,dark);text(tag,12,37,gold)
  if(paused)title('En pausa')
  button(paused?'Seguir':'Pausa',X-59,h-23,52,pause,gold)
  button('-',X-19,h-23,22,()=>audio.level((vol=Math.max(0,vol-1))/10))

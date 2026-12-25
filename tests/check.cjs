@@ -13,6 +13,8 @@ for(let mode=0;mode<9;mode++)for(let minutes of [3,5,10])for(let music of [0,1])
  last=e.t+e.d
  }
 }
+const {stage}=await import('../web/routine.js')
+for(const end of [180,300,600]){assert.deepEqual([0,.3,.6,.99].map(x=>stage(x*end,end,false)),[1,2,3,0]);assert.equal(stage(end*.7,end,true),1)}
 console.log('216 routines')
 const cv=createCanvas(320,180),buttons=[],context=cv.getContext('2d')
 require("./grid.cjs")(icons,(await import("../web/world.js")).colors,context)
