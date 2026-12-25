@@ -5,6 +5,10 @@ for(let mode=0;mode<9;mode++)for(let minutes of [3,5,10])for(let music of [0,1])
  const {events,end}=routine({mode,minutes,music,seat,easy})
  assert.equal(end,minutes*60)
  assert.equal(new Set(events.map(e=>e.m)).size,mode?1:8)
+ if(!easy&&mode<=2)for(let i=1;i<8;i++){
+  assert(Math.abs(events[i].t-events[i-1].t-60/tracks[music][1])<1e-6)
+  assert.notEqual(events[i].side,events[i-1].side)
+ }
  let last=0
  for(let e of events){
  assert(e.t>=last-.001&&e.t+e.d<=end+.001&&e.label&&e.side>=1&&e.side<=3)

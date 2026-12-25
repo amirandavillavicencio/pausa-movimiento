@@ -86,8 +86,8 @@ function draw(ms){
  row(y+42,'Vuelo',flight+' s',d=>flight=Math.max(2,Math.min(6,flight+d*.5)))
  row(y+63,'Ajuste',delay+' ms',d=>delay=Math.max(-300,Math.min(300,delay+25*d)))
  }else if(page===4){
- road(g,w,h,Y,t,plan.events,flight)
- let left=Math.ceil(plan.end-raw),e=plan.events.find(a=>a.t+Math.min(a.d,Math.max(a.h,a.d*.7))>t),rest=plan.visual!==null&&t>=plan.visual&&t<plan.visual+18
+ road(g,w,h,Y,t,plan.events,flight,false,tracks[cfg.music][1])
+ let left=Math.ceil(plan.end-raw),e=plan.events.find(a=>a.t+Math.min(a.d,Math.max(a.h,a.d<=.53?a.d:a.d*.7))>t),rest=plan.visual!==null&&t>=plan.visual&&t<plan.visual+18
  let pre=e&&e.t>t,wait=!e||e.t-t>3
  b(0,0,w,29,dark);b(0,0,Math.floor(w*raw/plan.end),2,gold)
  text(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),w-19,8)
