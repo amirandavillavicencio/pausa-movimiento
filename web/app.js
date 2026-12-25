@@ -5,7 +5,7 @@ import {names,tracks} from './beats.js'
 import {routine,stage} from './routine.js'
 import * as audio from './sound.js'
 const root=document.querySelector('main'),canvas=root.firstChild,ctx=canvas.getContext('2d'),g=graphics(ctx),{box:b,text,icon}=g
-let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=8,delay=0,flight=4,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
+let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=8,delay=0,flight=2.5,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
 function resize(){
  let W=innerWidth,H=innerHeight;p=H>W;w=canvas.width=p?180:320;h=canvas.height=p?320:180;X=w/2
  let s=Math.min(W/w,H/h);s=Math.floor(s)||s
@@ -25,20 +25,20 @@ function button(label,x,y,width,action,c=ink,height=18){
  }
  el.onclick=action;index++
 }
-let preview=false
+let preview=false,direct=true
 function silence(){if(preview)audio.stop();preview=false}
 async function listen(){
  if(preview){silence();return}
  page=6
- try{await audio.play(cfg.music,12);preview=true;page=3}catch{page=7}
+ try{await audio.play(cfg.music,12,direct);preview=true;page=3}catch{page=7}
 }
 const go=n=>()=>{silence();page=n}
 function title(s){b(0,0,w,22,dark);text(s,X,8,gold)}
 async function start(){
  silence();page=6;plan=routine(cfg);paused=false
- try{await audio.play(cfg.music,plan.end);page=4}catch{page=7}
+ try{await audio.play(cfg.music,plan.end,direct);page=4}catch{page=7}
 }
-async function pause(){await audio.freeze(!paused);paused=!paused}
+async function pause(){try{await audio.freeze(!paused);paused=!paused}catch{audio.stop();page=7}}
 document.onvisibilitychange=()=>{if(document.hidden&&page===4&&!paused)pause()}
 function row(y,label,value,change){
  b(X-85,y,170,19,dark);text(label+' '+value,X,y+6)
@@ -48,7 +48,7 @@ function draw(ms){
  index=0
  let raw=page===4?audio.time():ms/1000,t=page===4?raw+delay/1000:raw
  let Y=world(g,w,h,cfg.scene,t)
- if(page===4&&raw>=plan.end)page=5
+ if(page===4&&raw>=plan.end){audio.stop();page=5}
  if(page===0||page===5){
  road(g,w,h,Y,t,[],flight,true)
  let y=p?62:25,s=p?3:4
@@ -79,10 +79,11 @@ function draw(ms){
  title('Escenario y sonido')
  let y=p?150:64
  if(preview&&audio.time()>=12)silence()
- button(preview?'Detener':'Probar audio',X,y-27,98,listen,gold,21)
+ button(preview?'Detener':'Probar audio',X-41,y-27,86,listen,gold,21)
+ button(direct?'Nativo':'Web Audio',X+45,y-27,76,()=>{silence();direct=!direct},blue,21)
  row(y,'',scenes[cfg.scene],d=>cfg.scene=(cfg.scene+d+6)%6)
  row(y+21,'',tracks[cfg.music][0],()=>{silence();cfg.music=1-cfg.music})
- row(y+42,'Vuelo',flight+' s',d=>flight=Math.max(3,Math.min(6,flight+d)))
+ row(y+42,'Vuelo',flight+' s',d=>flight=Math.max(2,Math.min(6,flight+d*.5)))
  row(y+63,'Ajuste',delay+' ms',d=>delay=Math.max(-300,Math.min(300,delay+25*d)))
  }else if(page===4){
  road(g,w,h,Y,t,plan.events,flight)
