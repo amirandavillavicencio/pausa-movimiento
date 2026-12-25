@@ -20,10 +20,18 @@ jobs:
       - run: |
           pip install playwright
           python -m playwright install --with-deps chromium webkit
+          sudo apt-get update -qq
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=pausabeat
+          pactl set-default-sink pausabeat
+          export PULSE_SINK=pausabeat
           python -m http.server 8080 --directory dist &
+          python tests/audio_output.py
           WEBKIT=1 python tests/ui.py
           FULL=1 python tests/ui.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: capturas
           path: shots/
@@ -41,3 +49,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
       - run: curl -fsSL --retry 6 --retry-all-errors "${{ steps.deploy.outputs.page_url }}" | grep 'Pausa Beat'
+

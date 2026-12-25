@@ -3,7 +3,7 @@ import {world,scenes} from './world.js'
 import {road} from './road.js'
 import {names,tracks} from './beats.js'
 import {routine,stage,musicPulse} from './routine.js'
-import * as audio from './sound.js'
+import * as audio from './sound.js?v=media2'
 const root=document.querySelector('main'),canvas=root.firstChild,ctx=canvas.getContext('2d'),g=graphics(ctx),{box:b,text,icon}=g
 let w,h,X,p,page=0,buttons=[],index=0,plan,paused=false,vol=8,delay=0,flight=2.0,cfg={mode:0,minutes:3,seat:true,easy:false,music:0,scene:0}
 function resize(){
@@ -30,15 +30,20 @@ function silence(){if(preview)audio.stop();preview=false}
 async function listen(){
  if(preview){silence();return}
  page=6
- try{await audio.play(cfg.music,12);preview=true;page=3}catch{page=7}
+ try{if(await audio.play(cfg.music,12)){preview=true;page=3}else page=3}catch{page=7}
 }
 const go=n=>()=>{silence();page=n}
 function title(s){b(0,0,w,22,dark);text(s,X,8,gold)}
 async function start(){
  silence();page=6;plan=routine(cfg);paused=false
- try{await audio.play(cfg.music,plan.end);page=4}catch{page=7}
+ try{if(await audio.play(cfg.music,plan.end))page=4;else page=3}catch{page=7}
 }
-async function pause(){try{await audio.freeze(!paused);paused=!paused}catch{audio.stop();page=7}}
+let switching=false
+async function pause(){
+ if(switching)return
+ switching=true;const want=!paused
+ try{if(await audio.freeze(want))paused=want}catch{audio.stop();page=7}finally{switching=false}
+}
 document.onvisibilitychange=()=>{if(document.hidden&&page===4&&!paused)pause()}
 function row(y,label,value,change){
  b(X-85,y,170,19,dark);text(label+' '+value,X,y+6)
@@ -46,6 +51,9 @@ function row(y,label,value,change){
 }
 function draw(ms){
  index=0
+ if(page===4&&!switching&&audio.status().paused)paused=true
+ if(page===4&&audio.status().error){audio.stop();page=7}
+ if(preview&&audio.status().paused)silence()
  let raw=page===4?audio.time():ms/1000,t=page===4?raw+delay/1000:raw
  let pulse=page===4||preview?musicPulse(cfg.music,page===4?t:audio.time()):0
  let Y=world(g,w,h,cfg.scene,t,pulse)

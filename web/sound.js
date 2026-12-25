@@ -1,49 +1,61 @@
 import {beatmaps} from './beatmaps.js'
-let ctx,source,gain,meter,zero=0,held=0,running=false,paused=false,volume=.8,epoch=0
-const cache=new Map()
+// Keep music on the native media output (including iOS), not the Web Audio graph.
+let player,active=false,volume=.8,epoch=0,loops=0,last=0,held=0,duration=0
+function clock(){
+ if(!active||!player)return held
+ const now=player.currentTime
+ if(!Number.isFinite(now))return held
+ if(last>duration*.5&&now<duration*.5&&last-now>duration*.5)loops++
+ last=now
+ held=Math.max(held,loops*duration+now)
+ return held
+}
+function media(){
+ if(player)return player
+ player=new Audio()
+ player.preload='auto';player.loop=true;player.volume=volume
+ player.addEventListener('timeupdate',clock)
+ return player
+}
+function session(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+}
+async function begin(p,tag){
+ // Call play directly inside the gesture, before any network/decode await.
+ let timer
+ try{
+  const pending=p.play()
+  await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Tiempo de carga agotado')),20000)})])
+  if(tag!==epoch)return false
+  if(p.paused||p.error)throw Error('No se inició la reproducción')
+  if(!Number.isFinite(p.duration)||Math.abs(p.duration-duration)>.05)throw Error('El mapa no coincide con el audio')
+  return true
+ }catch(e){if(tag===epoch)stop();throw e}
+ finally{clearTimeout(timer)}
+}
 export async function play(id,end){
  stop()
- const tag=epoch
- ctx??=new (window.AudioContext||window.webkitAudioContext)()
- // Unlock synchronously from the user's click, before any fetch.
- await ctx.resume()
- if(ctx.state!=='running')throw Error('Audio suspendido')
- let buffer=cache.get(id)
- if(!buffer){
-  const res=await fetch(id+'.wav')
-  if(!res.ok)throw Error('No se pudo cargar el audio')
-  buffer=await ctx.decodeAudioData(await res.arrayBuffer())
-  cache.set(id,buffer)
- }
- if(tag!==epoch)return
- if(Math.abs(buffer.duration-beatmaps[id].duration)>.03)throw Error('El mapa no coincide con el audio')
- source=ctx.createBufferSource();source.buffer=buffer;source.loop=true
- source.loopStart=0;source.loopEnd=buffer.duration
- gain=ctx.createGain();gain.gain.value=volume
- meter=ctx.createAnalyser();meter.fftSize=256
- source.connect(gain).connect(meter).connect(ctx.destination)
- zero=ctx.currentTime+.075;held=0;paused=false;running=true
- source.start(zero)
+ const tag=epoch,p=media()
+ duration=beatmaps[id].duration
+ session()
+ p.src=id+'.wav';p.loop=true;p.muted=volume===0;p.volume=volume
+ active=true
+ return begin(p,tag)
 }
-export function level(v){volume=Math.max(0,Math.min(1,v));if(gain)gain.gain.value=volume}
-export function time(){
- if(!running||paused)return held
- return Math.max(0,ctx.currentTime-zero)
-}
+export function level(v){volume=Math.max(0,Math.min(1,v));if(player){player.volume=volume;player.muted=volume===0}}
+export function time(){return clock()}
 export function stop(){
- epoch++;held=0;running=false;paused=false
- if(source){try{source.stop()}catch{};source.disconnect();source=null}
- if(gain){gain.disconnect();gain=null}
- if(meter){meter.disconnect();meter=null}
+ epoch++;active=false;loops=0;last=0;held=0
+ if(player){player.pause();player.removeAttribute('src');player.load()}
 }
 export async function freeze(want){
- if(!running||want===paused)return
- if(want){held=time();paused=true;await ctx.suspend()}
- else {await ctx.resume();if(ctx.state!=='running')throw Error('Audio suspendido');zero=ctx.currentTime-held;paused=false}
+ if(!active)return false
+ if(want){clock();player.pause();return true}
+ session()
+ return begin(player,epoch)
 }
-const samples=new Float32Array(256)
-export function signal(){
- if(!meter||paused)return 0
- meter.getFloatTimeDomainData(samples)
- return Math.sqrt(samples.reduce((sum,v)=>sum+v*v,0)/samples.length)
+export function status(){
+ return {active,paused:!player||player.paused,muted:!!player?.muted,volume:player?.volume??volume,
+  readyState:player?.readyState??0,error:player?.error?.code??null,
+  position:player?.currentTime??0,duration:player?.duration??0,loops}
 }
