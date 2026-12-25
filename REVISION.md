@@ -1,0 +1,28 @@
+# Investigación y control gráfico
+
+Se revisaron las portadas, árboles y documentación públicos. Los recuentos son los visibles durante la consulta. No certifican mantenimiento actual. No se instalaron ni probaron los cinco candidatos y no se confirmó la fecha del último cambio en cada uno.
+
+| Proyecto en GitHub | Evidencia y decisión |
+|---|---|
+| [bemusic/bemuse](https://github.com/bemusic/bemuse) | 3150 commits, AGPL-3.0. Referencia para juego rítmico y mapas. Su arquitectura React/Redux/Pixi es excesiva para esta pista pasiva. |
+| [AnastasiyaW/codex-claude-code-config](https://github.com/AnastasiyaW/codex-claude-code-config) | 867 commits, MIT. Configuración de agentes y hooks. No demuestra por sí sola la calidad de un sprite. |
+| [ahmetolcum/PixelArtConverter](https://github.com/ahmetolcum/PixelArtConverter) | 38 commits, MIT. Convertir una imagen previa se aparta del dibujo nativo requerido. |
+| [Pivxel/Pivxel](https://github.com/Pivxel/Pivxel) | 52 commits, MIT. Cuadrícula entera, previsualización y lint útiles como referencia. Se evitó exigir Rust, editor y MCP para probar el proyecto. |
+| [A-Lucious/my-skills](https://github.com/A-Lucious/my-skills) | 24 commits. Guía de Blender y Aseprite MCP. Sin licencia confirmada para reutilizarla. |
+
+Otras referencias consultadas en GitHub, sin importar código
+
+* [Tonejs/Tone.js](https://github.com/Tonejs/Tone.js) MIT para secuencias y [chrisguttandin/web-audio-beat-detector](https://github.com/chrisguttandin/web-audio-beat-detector) MIT para tempo. Dos bucles permiten medir fuera de línea y programar directamente el audio.
+* [jakesgordon/javascript-racer](https://github.com/jakesgordon/javascript-racer) MIT, perspectiva de carretera. [pixijs/pixijs](https://github.com/pixijs/pixijs) MIT, motor 2D. Se eligieron filas de Canvas para controlar cada píxel.
+* [piskelapp/piskel](https://github.com/piskelapp/piskel) Apache-2.0 para editar sprites. [eturner58/game-assets](https://github.com/eturner58/game-assets) cataloga recursos de Kenney. Se dibujaron los motivos en código para unificar escala y paleta.
+* [OmniTender-Systems/game-audio-assets](https://github.com/OmniTender-Systems/game-audio-assets) se consideró como catálogo. Se seleccionaron los dos archivos con autor y licencia documentados en CREDITS.md.
+
+## Ejecución local
+
+Se ejecutaron tests/check.cjs y tests/grid.cjs con Canvas de Node y pixelmatch 7.2.0. Los 216 casos cruzan nueve opciones, tres duraciones, dos músicas, dos posturas y dos frecuencias. Se comprobó el tiempo declarado, la cobertura de modalidades, el orden, los límites y el encaje de los eventos en pulsos. El ensayo de interfaz ejecuta app.js con DOM y reloj simulados. Avanza hasta el final, sin esperar los minutos reales. Las 11 imágenes de shots son fotogramas de ese ensayo.
+
+Se comprobaron dimensiones de iconos 16 × 12, cero píxeles aislados por vecindad ortogonal en esas máscaras, coordenadas enteras, paleta global autorizada, opacidad de cuadros completos y suavizado apagado. Pixelmatch comparó la ampliación 3× con la réplica exacta de cada píxel y devolvió cero diferencias. Los tiempos de RESULTADOS.txt miden dibujo con comprobaciones en Node. No miden rendimiento móvil.
+
+La inspección de portada, menú y escenas llevó a retirar las etiquetas de carril bajo Comenzar, dividir el crédito en vertical y oscurecer el suelo de la ciudad. Se corrigió una combinada corta que omitía respiración. El juicio artístico, la lectura de los gestos y la sincronía percibida requieren revisión humana. Los iconos son pictogramas estáticos. La validación no certifica la calidad artística ni el origen de una imagen.
+
+El lanzador de Chromium no encontró el binario y el navegador remoto rechazó la URL local. Quedan pendientes capturas de navegador, sonido real, latencia, transiciones de bucle, consola, recursos HTTP, sesiones en tiempo real, Safari, Firefox, Chrome, móviles reales y GitHub Pages.

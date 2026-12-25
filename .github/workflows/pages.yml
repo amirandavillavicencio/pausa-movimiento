@@ -1,0 +1,42 @@
+name: Pausa Beat
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install && npm test && npm run build
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8080 --directory dist &
+          FULL=1 python tests/ui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: shots/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - run: curl -fsSL --retry 6 --retry-all-errors "${{ steps.deploy.outputs.page_url }}" | grep 'Pausa Beat'

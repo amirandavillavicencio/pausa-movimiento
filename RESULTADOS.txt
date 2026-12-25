@@ -1,0 +1,26 @@
+
+> test
+> node tests/check.cjs
+
+216 routines
+isolated icon pixels (review) 0
+inicio 15
+menu 14
+pista0 19
+ms/frame 2.5351248666666675
+pista1 19
+ms/frame 4.082970974999999
+pista2 19
+ms/frame 2.068140733333333
+pista3 17
+ms/frame 2.116423791666665
+pista4 18
+ms/frame 1.9542802250000022
+pista5 18
+ms/frame 3.355093400000002
+pista6 19
+ms/frame 2.01045295833333
+pista7 18
+ms/frame 3.5893858249999995
+pista8 19
+ms/frame 2.4179849666666615
